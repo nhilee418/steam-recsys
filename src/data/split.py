@@ -105,26 +105,26 @@ def sanity_check(train: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame,
             raise ValueError(f"Split {name} thiếu cột: {missing}")
 
     if cut_train > cut_valid:
-        raise ValueError("cut_train phải nhỏ hơn hoặc bằng cut_valid")
+        raise ValueError("Error: cut_train > cut_valid")
     if not train.empty:
         train_ts = pd.to_numeric(train["ts"], errors="coerce")
         if train_ts.isna().any() or (train_ts >= cut_train).any():
-            raise ValueError("Có tương tác trong train có ts >= cutoff_train")
+            raise ValueError("Existing ts >= cutoff_train")
     if not valid.empty:
         valid_ts = pd.to_numeric(valid["ts"], errors="coerce")
         if valid_ts.isna().any() or (valid_ts < cut_train).any() or (valid_ts >= cut_valid).any():
-            raise ValueError("Split valid nằm ngoài khoảng [cutoff_train, cutoff_valid)")
+            raise ValueError("Split valid out of range [cutoff_train, cutoff_valid)")
     if not test.empty:
         test_ts = pd.to_numeric(test["ts"], errors="coerce")
         if test_ts.isna().any() or (test_ts < cut_valid).any():
-            raise ValueError("Có tương tác trong test có ts < cutoff_valid")
+            raise ValueError("Existing ts < cutoff_valid")
 
     combined = pd.concat([train, valid, test], ignore_index=True)
     for name, split in (("train", train), ("valid", valid), ("test", test)):
         if len(split) == 0:
             continue
         if split["ts"].isna().any():
-            raise ValueError(f"Split {name} có ts bị thiếu")
+            raise ValueError(f"Split {name} has missing ts")
 
     all_splits = [train, valid, test]
     for left_index in range(len(all_splits)):
@@ -133,7 +133,7 @@ def sanity_check(train: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame,
             right = all_splits[right_index]
             shared = set(left["ts"]) & set(right["ts"])
             if shared:
-                raise ValueError("Ba split không rời nhau theo khoảng thời gian")
+                raise ValueError("The three splits are not separated by time interval.")
 
     train_users = set(train["u_idx"].dropna())
     test_users = set(test["u_idx"].dropna())
