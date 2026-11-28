@@ -58,6 +58,15 @@ hoặc để mỗi người tự tải.
 - Ánh xạ `user_id` và `app_id` về chỉ số liên tục 0..n−1.
 - Ghép `games.csv` và `games_metadata.json` thành `items.parquet`.
 
+Chạy từ thư mục gốc của dự án:
+
+```bash
+python -m src.data.preprocess --config config/default.yaml
+```
+
+Lệnh này ghi `interactions.parquet`, `items.parquet` và `maps.json` vào
+`data/interim/`; bảng thống kê trước/sau k-core được in ra màn hình.
+
 **Xong khi:** có bảng thống kê trước và sau lọc kèm độ thưa, và `maps.json` tra
 ngược được ra tên game.
 
